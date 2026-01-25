@@ -11,15 +11,23 @@ Frontend Interface: Streamlit (Single-Page Application with Session State Manage
 
 **Machine Learning (The Brain)**
 Regression: Random Forest Regressor (100 Decision Trees) for fire spread velocity prediction.
+
 Classification: Random Forest Classifier (200 Decision Trees) for risk assessment.
+
 Vision: YOLOv8 (Dual-Brain architecture with best.pt for fire and yolov8n.pt for context).
+
 Generative AI: Qwen 2.5 (1.5B/3B parameters) hosted locally via Ollama.
 
 Language: Python 3.9+
+
 Embedded Hardware (The Body)
+
 Microcontroller: Arduino Uno/Nano
+
 Sensors: DHT11 (Temperature & Humidity)
+
 Actuators: SG90 Servo (Sector Scanning), Buzzer, RGB LED Array
+
 Communication: Serial/USB interface (9600 Baud)
 
 ---
