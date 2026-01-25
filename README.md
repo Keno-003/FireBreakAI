@@ -83,3 +83,21 @@ This code implements the embedded hardware control layer of the Firebreak AI pro
 
 The Arduino processes temperature data locally and compares it against a predefined fire-risk threshold. When elevated temperatures are detected, the system transitions into an alert state: a red LED activates, and a blue LED begins blinking at a rate proportional to the detected temperature, providing an intuitive visual representation of increasing risk. Simultaneously, a high-pitched buzzer is triggered in sync with the blue LED to provide an audible alert.
 
+# app.py — The Command Hub (Written by Onami)
+The central integration point for the FireBreak AI ecosystem.
+Integrated Telemetry: Synchronizes live weather data (Temperature, Humidity, Wind) with predictive risk assessments.
+Smart Cache System: Persists expensive AI computations and tactical advice to ensure zero-latency retrieval during emergencies.
+Autonomous Resource Management: Automatically scales system power by only activating heavy vision models when the Risk Index reaches critical thresholds.
+
+# detection.py — Dual-Brain Vision ((Written by Onami)
+The "Eyes" of the system, utilizing a multi-layered computer vision approach to verify fire threats.
+Hybrid Verification: Runs a custom-trained YOLOv8 specialist for fire signatures alongside a generalist model to identify safety context like humans or vehicles.
+Temporal Stability Filter: Requires a streak of three consecutive frames of visual confirmation before a "Critical Alert" is triggered to eliminate false positives.
+Calibration Bench: Includes a real-time tuning utility to adjust sensitivity based on environmental lighting conditions.
+
+# prediction.py — Predictive Risk Engine (Written by Onami)
+Determines the statistical likelihood of an ignition event based on meteorological trends.
+Ensemble Analytics: Utilizes a Random Forest Classifier composed of 200 individual decision trees to capture non-linear weather interactions.
+Validated Accuracy: Trained on real-world historical data (UCI Algerian Forest Fires) to achieve a 98.4% predictive accuracy.
+Status Mapping: Outputs raw probability scores that dictate the mission status: Low, High, or Extreme.
+
