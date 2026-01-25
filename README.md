@@ -37,8 +37,10 @@ Upload Technation.ino to your Arduino using the Arduino IDE.
 Clone the repository:
 
 Bash
-git clone https://github.com/your-repo/FireBreakAI.git
+git clone https://github.com/Onamiye/Co-Creators.git
+
 cd FireBreakAI
+
 Install Dependencies:
 
 Bash
