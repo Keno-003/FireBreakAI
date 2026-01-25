@@ -66,8 +66,11 @@ Access the Dashboard: Open your browser to http://localhost:8501
 **Major Responsibilities & Components**
 
 Onami, Core Architecture & GenAI Integration: Developed the integrated app.py command center, designed the "Smart Cache" system, and built the Tactical Advisor backend in mitigation.py.
+
 Zazinye, Machine Learning & Spread Analytics: Co-authored the spread_rate.py logic and the Random Forest regression models used to predict fire velocity.
+
 Onakeno, Predictive Modeling & User Experience: Co-developed the predictive analytics framework and refined the interactive reporting features for the Tactical Advisor.
+
 Damilola, Embedded Systems & Robotics: Wrote the Technation.ino firmware, designed the non-blocking hardware logic, and integrated the sensor/actuator array.
 
 ---
