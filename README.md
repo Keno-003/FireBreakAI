@@ -44,7 +44,9 @@ cd FireBreakAI
 Install Dependencies:
 
 Bash
+
 pip install streamlit opencv-python ultralytics scikit-learn pandas joblib colorama
+
 Install Ollama:
 
 Download and install from Ollama.com.
@@ -61,7 +63,9 @@ This generates fire_model.pkl using real-world forest fire data.
 Launch the Command Center:
 
 Bash
+
 streamlit run app.py
+
 Access the Dashboard: Open your browser to http://localhost:8501
 
 ---
