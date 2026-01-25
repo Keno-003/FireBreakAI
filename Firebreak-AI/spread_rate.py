@@ -64,7 +64,7 @@ def run_qwen(prompt):
     Handles UTF-8 decoding and None safely.
     """
     result = subprocess.run(
-        [r"C:\Users\erivo\AppData\Local\Programs\Ollama\ollama.exe", "run", "qwen2.5:3b"],
+        [r"C:\Users\erivo\AppData\Local\Programs\Ollama\ollama.exe", "run", "qwen2.5:3b"], #change path to ollama location on device
         input=prompt,
         text=True,
         capture_output=True
