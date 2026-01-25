@@ -1,3 +1,31 @@
+# -----------------------------------------------------------------------------
+# FireDetector: Dual-Brain Computer Vision System
+# -----------------------------------------------------------------------------
+# Description:
+#   This module implements the "Vision" component of the FireBreak AI system.
+#   It utilizes a unique "Dual-Brain" architecture to maximize reliability:
+#
+#   1. Brain 1 (The Specialist): A custom-trained YOLOv8 model ('best.pt')
+#      specifically fine-tuned to detect fire/smoke signatures with high sensitivity.
+#
+#   2. Brain 2 (The Generalist): A standard YOLOv8 model ('yolov8n.pt') that
+#      identifies common context objects (people, phones, laptops). This provides
+#      environmental context and helps distinguish safe scenarios from threats.
+#
+# False Positive Mitigation:
+#   - Temporal Stability Filter: Requires 'streak_req' (3) consecutive frames of
+#     positive detection before confirming a fire event. This filters out
+#     glitches, camera noise, or momentary flashes.
+#
+# Configuration:
+#   - Fire Confidence Threshold: 20% (Optimized for early detection)
+#   - Stability Streak: 3 Frames
+#
+# Dependencies:
+#   - ultralytics (YOLO), opencv-python (cv2)
+# -----------------------------------------------------------------------------
+
+
 # --- FIRE DETECTION SYSTEM ---
 import cv2
 from ultralytics import YOLO

@@ -1,3 +1,33 @@
+
+# -----------------------------------------------------------------------------
+# FireBreak AI: Vision Sensitivity Tuning Bench
+# -----------------------------------------------------------------------------
+# Description:
+#   This utility provides a real-time calibration environment for the 
+#   fine-tuned YOLOv8 fire detection model. It allows developers to 
+#   interactively adjust the confidence threshold (Sensitivity) to find 
+#   the optimal balance between detection speed and false-positive rejection.
+#
+# Calibration Logic:
+#   - OpenCV Trackbars: Maps a physical UI slider (0-100) to the model's 
+#     Confidence Threshold (0.0 - 1.0).
+#   - Forced Tensor Resizing: Implements 'imgsz=640' to ensure the input 
+#     dimensions match the training architecture, maintaining aspect ratio 
+#     integrity for fire-shape recognition.
+#
+# Usage:
+#   1. Run the script and observe the 'Tuning Bench' window.
+#   2. Adjust the slider until noise (false detections) disappears while 
+#      valid fire signatures remain highlighted in ORANGE.
+#   3. Note the 'Conf Threshold' percentage and update 'self.fire_conf' 
+#      in 'detection.py'.
+#
+# Dependencies:
+#   - ultralytics (YOLOv8 Inference)
+#   - opencv-python (cv2)
+# -----------------------------------------------------------------------------
+
+
 import cv2
 from ultralytics import YOLO
 import sys

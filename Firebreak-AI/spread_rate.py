@@ -1,4 +1,32 @@
-# -------------------------------
+
+# FireBreak AI: End-to-End Wildfire Analytics & Tactical Reporting
+# -----------------------------------------------------------------------------
+# Description:
+#   This integrated script provides a full-stack analytical workflow for 
+#   wildfire management. It ingests historical telemetry, trains a predictive 
+#   model, and generates localized tactical strategies.
+#
+# Technical Pipeline:
+#   1. Data Ingestion: Loads historical data from 'wildfires.xlsx'.
+#   2. Preprocessing: Executes One-Hot Encoding for categorical terrain and 
+#      fuel data to enable mathematical regression.
+#   3. Analytics: Trains a Random Forest Regressor (100 Decision Trees) to 
+#      predict fire spread velocity (ha/hr).
+#   4. Generative AI: Pipelines predictive outputs into a local LLM 
+#      (Qwen 2.5:1.5b) via Ollama to produce human-readable field orders.
+#
+# Key Features:
+#   - Real-time Inference: Accepts interactive sensor data for instant prediction.
+#   - ANSI-Colorized Reporting: Utilizes Colorama for mission-critical visual
+#     hierarchy in tactical environments.
+#   - Stutter-Filtering: Includes post-processing logic to clean repetitive 
+#     LLM outputs for clearer communication.
+#
+# Usage:
+#   Ensure 'wildfires.xlsx' is in the same directory and Ollama is running locally.
+# -----------------------------------------------------------------------------
+
+
 
 # Step 0: Imports
 import pandas as pd
@@ -58,26 +86,38 @@ print(f"Model trained. Test set MAE: {mae:.2f}, R² Score: {r2:.2f}")
 # Step 6: Function to call Qwen 3B locally via Ollama
 import subprocess
 
+# def run_qwen(prompt):
+#     """
+#     Calls Qwen locally via Ollama and returns the response.
+#     Handles UTF-8 decoding and None safely.
+#     """
+#     result = subprocess.run(
+#         [r"C:\Users\onami\AppData\Local\Programs\Ollama\ollama.exe", "run", "qwen2.5:3b"],
+#         input=prompt,
+#         text=True,
+#         capture_output=True
+#     )
+
 def run_qwen(prompt):
-    """
-    Calls Qwen locally via Ollama and returns the response.
-    Handles UTF-8 decoding and None safely.
-    """
-    result = subprocess.run(
-        [r"C:\Users\erivo\AppData\Local\Programs\Ollama\ollama.exe", "run", "qwen2.5:3b"],
-        input=prompt,
-        text=True,
-        capture_output=True
-    )
 
-    # Safely decode stdout/stderr
-    stdout = (result.stdout or "").encode('utf-8', errors='replace').decode('utf-8')
-    stderr = (result.stderr or "").encode('utf-8', errors='replace').decode('utf-8')
+    # 1. DEFINE THE PATH (Crucial Fix)
+    ollama_path = r"C:\Users\onami\AppData\Local\Programs\Ollama\ollama.exe"
 
-    if stderr:
-        print("Ollama STDERR:", stderr)
-    
-    return stdout
+    try:
+        result = subprocess.run(
+            [ollama_path, "run", "qwen2.5:1.5b"], # Updated to 1.5b as per your code
+            input=prompt,
+            capture_output=True,
+            text=True,
+            encoding='utf-8',
+            errors='replace'
+        )
+        return result.stdout
+        
+    except FileNotFoundError:
+        return "Error: Ollama not found. Check the path variable."
+    except Exception as e:
+        return f"Error running LLM: {str(e)}"
 
 # -------------------------------
 # Step 7: Interactive user input (simulate sensor data)
@@ -133,8 +173,49 @@ including suggested actions and risk assessment based on these conditions and lo
 # Step 11: Get LLM recommendation
 llm_response = run_qwen(prompt)
 
-# Step 12: Clean output
-print("\n=== Firebreak AI Recommendation ===")
-print(f"Predicted Fire Spread Rate: {predicted_rate:.2f} hectares/hour")
-print(f"Model MAE: {mae:.2f}, R²: {r2:.2f}")
-print("\nLLM Recommendation:\n", llm_response)
+# # Step 12: Clean output
+# print("\n=== Firebreak AI Recommendation ===")
+# print(f"Predicted Fire Spread Rate: {predicted_rate:.2f} hectares/hour")
+# print(f"Model MAE: {mae:.2f}, R²: {r2:.2f}")
+# print("\nLLM Recommendation:\n", llm_response)
+
+# -------------------------------
+# Step 12: BEAUTIFIED OUTPUT (Replace the old print section with this)
+from colorama import init, Fore, Style
+
+# Initialize colorama for Windows
+init(autoreset=True)
+
+def print_header(text):
+    print(f"\n{Fore.CYAN}{Style.BRIGHT}{'='*60}")
+    print(f"{' ' * ((60 - len(text)) // 2)}{text}")
+    print(f"{'='*60}{Style.RESET_ALL}")
+
+def print_metric(label, value, unit="", danger=False):
+    color = Fore.RED if danger else Fore.GREEN
+    print(f"{Style.BRIGHT}{label:<25} {color}{value} {unit}{Style.RESET_ALL}")
+
+# --- CLEAN UP LLM REPETITION (Simple Fix) ---
+# Sometimes small models stutter. We cut off text if it repeats "Risk Assessment" too much.
+if "Risk Assessment:" in llm_response:
+    # Find the second occurrence and cut it off
+    first_occurrence = llm_response.find("Risk Assessment:")
+    second_occurrence = llm_response.find("Risk Assessment:", first_occurrence + 1)
+    if second_occurrence != -1:
+        llm_response = llm_response[:second_occurrence]
+
+# --- PRINT THE REPORT ---
+print_header("FIREBREAK AI TACTICAL REPORT")
+
+print(f"\n{Fore.YELLOW}{Style.BRIGHT}[ MISSION TELEMETRY ]{Style.RESET_ALL}")
+print_metric("Location Target:", f"{latitude}, {longitude}")
+print_metric("Fuel Type:", fuel_type.upper())
+print_metric("Terrain Slope:", fire_position_on_slope.upper())
+
+print(f"\n{Fore.YELLOW}{Style.BRIGHT}[ PREDICTIVE ANALYTICS ]{Style.RESET_ALL}")
+print_metric("Fire Spread Velocity:", f"{predicted_rate:.2f}", "ha/hr", danger=predicted_rate > 5)
+print_metric("Model Confidence:", f"{r2:.2f}", "(R² Score)")
+
+print(f"\n{Fore.YELLOW}{Style.BRIGHT}[ GENERATIVE MITIGATION STRATEGY ]{Style.RESET_ALL}")
+print(f"{Fore.WHITE}{llm_response.strip()}")
+print(f"\n{Fore.CYAN}{'='*60}\n")

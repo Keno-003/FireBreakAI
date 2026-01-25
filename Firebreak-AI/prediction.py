@@ -1,54 +1,72 @@
+# -----------------------------------------------------------------------------
+# FirePredictor: Wildfire Risk Assessment Engine
+# -----------------------------------------------------------------------------
+# Description:
+#   This module implements the Machine Learning "Brain" of the FireBreak system.
+#   It loads a pre-trained Random Forest Classifier to assess real-time wildfire
+#   risk based on meteorological telemetry.
+#
+# Algorithm Architecture:
+#   - Model: Random Forest Classifier (Ensemble of 200 Decision Trees).
+#   - Logic: Captures non-linear interactions between weather variables (e.g., 
+#     recognizing that high wind is only dangerous when humidity is low).
+#   - Input Vector: [Temperature (°C), Humidity (%), Wind Speed (km/h)]
+#
+# Risk Classification Logic:
+#   The model outputs a raw probability score (0.0 - 1.0) which is mapped to
+#   actionable alert levels:
+#     - LOW (Safe):      Probability < 40%
+#     - HIGH (Warning):  Probability 40% - 75%
+#     - EXTREME (Alert): Probability > 75% (Triggers Autonomous Drone Launch)
+#
+# Dependencies:
+#   - joblib (Model serialization/loading)
+#   - scikit-learn (Inference engine)
+#   - numpy (Data array management)
+# -----------------------------------------------------------------------------
+
+
+import joblib
 import numpy as np
-import pandas as pd
+import os
 
-np.random.seed(42)
-N = 3000
+# The brain trained
+MODEL_PATH = 'fire_model.pkl'
 
-#fake data, will be replaced with system that collects actual data sets
-data = pd.DataFrame({
-    "soil_moisture": np.random.uniform(0, 1, N),
-    "temperature": np.random.uniform(10, 45, N),
-    "humidity": np.random.uniform(10, 90, N),
-    "wind_speed": np.random.uniform(0, 20, N),
-    "ndvi": np.random.uniform(0.2, 0.9, N),
-    "irrigation_on": np.random.choice([0, 1], N)
-})
+class FirePredictor:
+    def __init__(self):
+        self.model_active = False
+        if os.path.exists(MODEL_PATH):
+            try:
+                self.model = joblib.load(MODEL_PATH)
+                self.model_active = True
+                print(f"--- WEATHER BRAIN LOADED: {MODEL_PATH} ---")
+            except Exception as e:
+                print(f"Error loading model: {e}")
+        else:
+            print("⚠️ WARNING: fire_model.pkl missing.")
 
-# Fire risk logic (THIS is the "domain knowledge")
-risk_score = (
-    (1 - data["soil_moisture"]) * 0.35 +
-    (data["temperature"] / 45) * 0.25 +
-    (1 - data["humidity"] / 100) * 0.2 +
-    (data["wind_speed"] / 20) * 0.15 +
-    (1 - data["ndvi"]) * 0.05
-)
+    def predict_risk(self, temp, humidity, wind):
+        """
+        Input: Temp (C), Humidity (%), Wind (km/h)
+        Returns: Label, Color, Confidence Score
+        """
+        if not self.model_active:
+            return "SYSTEM OFFLINE", "off", 0.0
 
-risk_score -= data["irrigation_on"] * 0.2
-
-data["fire_risk"] = (risk_score > 0.6).astype(int)
-data["fire_risk"] = data["fire_risk"].map({1: "High", 0: "low"})
-print(data.head())
-
-#prediction happens here
-from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report
-
-X = data.drop("fire_risk", axis=1)
-y = data["fire_risk"]
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
-
-model = RandomForestClassifier(
-    n_estimators=200,
-    max_depth=8,
-    random_state=42
-)
-
-model.fit(X_train, y_train)
-
-y_pred = model.predict(X_test)
-
-print(classification_report(y_test, y_pred))
+        # 1. Prepare Input (Must match training order: Temp, RH, Ws)
+        # We use a 2D array [[T, H, W]] because scikit-learn expects a batch
+        input_data = [[temp, humidity, wind]]
+        
+        # 2. Get Probability (The Confidence)
+        # returns [[prob_safe, prob_fire]]
+        probs = self.model.predict_proba(input_data)[0]
+        fire_prob = probs[1] # The chance of fire (0.0 to 1.0)
+        
+        # 3. Determine Risk Level
+        if fire_prob > 0.75:
+            return "EXTREME", "inverse", fire_prob # Red
+        elif fire_prob > 0.40:
+            return "HIGH", "off", fire_prob # Orange
+        else:
+            return "LOW", "normal", fire_prob # Green
