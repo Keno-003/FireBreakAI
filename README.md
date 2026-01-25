@@ -3,7 +3,7 @@
 # FireBreak AI: Integrated Wildfire Intelligence System
 This repository contains the complete software and embedded hardware stack for FireBreak AI, a proactive wildfire management system. It bridges the gap between real-time environmental sensing and advanced machine learning to provide firefighters and authorities with actionable tactical intelligence.
 
-
+---
 🛠️ Tech Stack
 Software & AI Architecture
 Frontend Interface: Streamlit (Single-Page Application with Session State Management)
