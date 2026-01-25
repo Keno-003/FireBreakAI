@@ -44,33 +44,30 @@ Upload Technation.ino to your Arduino using the Arduino IDE.
 **2. Software Installation**
 Clone the repository:
 
-Bash
 git clone https://github.com/Onamiye/Co-Creators.git
 
 cd FireBreakAI
 
-Install Dependencies:
+**Install Dependencies:**
 
 Bash
 
 pip install streamlit opencv-python ultralytics scikit-learn pandas joblib colorama
 
-Install Ollama:
+**Install Ollama:**
 
 Download and install from Ollama.com.
 
 Pull the model: ollama pull qwen2.5:1.5b
 
-3. Running the System
+**Running the System**
 Train the Model (First time only):
 
-Bash
+
 python training_pipeline.py
 This generates fire_model.pkl using real-world forest fire data.
 
-Launch the Command Center:
-
-Bash
+**Launch the Command Center:**
 
 streamlit run app.py
 
