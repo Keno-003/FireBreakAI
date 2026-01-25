@@ -99,6 +99,19 @@ import subprocess
 #     )
 
 def run_qwen(prompt):
+<<<<<<< HEAD
+=======
+    """
+    Calls Qwen locally via Ollama and returns the response.
+    Handles UTF-8 decoding and None safely.
+    """
+    result = subprocess.run(
+        [r"C:\Users\erivo\AppData\Local\Programs\Ollama\ollama.exe", "run", "qwen2.5:3b"], #change path to ollama location on device
+        input=prompt,
+        text=True,
+        capture_output=True
+    )
+>>>>>>> 251c8e413ff97704b31ec3c38f262e19987e9302
 
     # 1. DEFINE THE PATH (Crucial Fix)
     ollama_path = r"C:\Users\onami\AppData\Local\Programs\Ollama\ollama.exe"
